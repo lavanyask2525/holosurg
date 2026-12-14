@@ -1,4 +1,5 @@
-const BASE = import.meta.env.VITE_API_BASE || ''
+// In production (Vercel) set VITE_API_BASE to the backend URL, e.g. https://holosurg-api.onrender.com
+const BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/+$/, '')
 
 async function json(res) {
   if (!res.ok) {

@@ -67,6 +67,35 @@ Alternatively, `./run.sh` starts both servers.
 `npm run build` in `frontend/` makes FastAPI serve the built app from `frontend/dist` at `/`. Put it behind an
 HTTPS reverse proxy (Caddy or nginx) for AR.
 
+## Deploying (Vercel + Render)
+
+The **frontend** is a static Vite app and is deployed on **Vercel**. The **backend** needs persistent disk,
+long-running background jobs and scientific Python libraries, which Vercel serverless functions don't support,
+so it runs as a **Docker** web service on **Render**. Any Docker host works, e.g. Railway, Fly.io or Hugging Face
+Spaces.
+
+**1. Backend on Render** (deploy it first: the frontend needs its URL)
+1. Go to [render.com](https://render.com) → **New → Blueprint** → connect GitHub and select this repository.
+   Render reads `render.yaml` and builds `backend/Dockerfile`.
+2. Once it's live, copy the URL, e.g. `https://holosurg-api.onrender.com`, and open
+   `…/api/health` to check it returns `{"ok":true}`.
+
+**2. Frontend on Vercel**
+1. Go to [vercel.com/new](https://vercel.com/new) and import this repository.
+2. Set **Root Directory** to `frontend`. The framework (Vite) is detected automatically.
+3. Under **Environment Variables**, add `VITE_API_BASE` = your Render URL, with no trailing slash.
+4. Click **Deploy**. Every push to `main` redeploys automatically.
+
+**3. Lock down CORS**: in Render, set `HOLOSURG_CORS` to your Vercel URL, e.g. `https://holosurg.vercel.app`.
+
+Notes:
+* Vercel serves HTTPS, so **WebXR AR works directly from the Vercel URL** on an Android phone.
+* Render's free plan sleeps after inactivity (the first request takes about a minute) and its disk is
+  **ephemeral**, so studies disappear on restart or redeploy. That's fine for demos. For persistence, add a
+  Render disk mounted at `/data` (paid plan).
+* The free plan has 512 MB RAM. That is enough for the demo CT and moderate scans; large studies (500+ slices at
+  512×512) need a bigger instance or a lower `HOLOSURG_MAX_AXIS`.
+
 ## Configuration (environment variables)
 
 | Variable | Default | |

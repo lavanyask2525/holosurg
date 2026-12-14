@@ -1,0 +1,18 @@
+# Render Blueprint: deploys the FastAPI backend as a Docker web service.
+# Render dashboard -> New -> Blueprint -> pick this repository.
+services:
+  - type: web
+    name: holosurg-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # Set to your Vercel URL(s), comma-separated, e.g. https://holosurg.vercel.app
+      - key: HOLOSURG_CORS
+        value: "*"
+      - key: HOLOSURG_MAX_UPLOAD_MB
+        value: "300"
+      - key: HOLOSURG_MAX_AXIS
+        value: "192"
